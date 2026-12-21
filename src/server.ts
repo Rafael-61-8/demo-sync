@@ -1,10 +1,10 @@
 import express from 'express'
 import path from 'path'
 import { supabase } from './tools/supabase'
+import { autorizado } from './tools/autorizacao'
 import { syncFollowUps } from './workflows/sync-followups'
 
 const PORT = parseInt(process.env.DASHBOARD_PORT || '3000')
-const CLEANUP_TOKEN = process.env.CLEANUP_TOKEN || 'recrutei-cleanup-2026'
 
 export function startServer() {
   const app = express()
@@ -20,7 +20,7 @@ export function startServer() {
 
   // Endpoint temporário — apaga interações duplicadas no Ploomes
   app.get('/api/cleanup-dupes', async (req, res) => {
-    if (req.query.token !== CLEANUP_TOKEN) {
+    if (!autorizado(req.query.token)) {
       return res.status(401).json({ error: 'Unauthorized' })
     }
 
@@ -80,7 +80,7 @@ export function startServer() {
 
   // Deleta uma interação específica do Ploomes pelo ID
   app.get('/api/delete-interaction', async (req, res) => {
-    if (req.query.token !== CLEANUP_TOKEN) return res.status(401).json({ error: 'Unauthorized' })
+    if (!autorizado(req.query.token)) return res.status(401).json({ error: 'Unauthorized' })
     const id = req.query.id
     if (!id) return res.status(400).json({ error: 'id obrigatorio' })
     const r = await fetch(`https://api2.ploomes.com/InteractionRecords(${id})`, {
@@ -92,7 +92,7 @@ export function startServer() {
 
   // Roda o sync de follow-ups manualmente
   app.get('/api/run-followups', async (req, res) => {
-    if (req.query.token !== CLEANUP_TOKEN) return res.status(401).json({ error: 'Unauthorized' })
+    if (!autorizado(req.query.token)) return res.status(401).json({ error: 'Unauthorized' })
     res.json({ started: true })
     syncFollowUps({ hoursBack: 48 }).catch(console.error)
   })

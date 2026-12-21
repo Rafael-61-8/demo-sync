@@ -67,6 +67,7 @@ pm2 save
 | `PLOOMES_USER_KEY` | Chave da API do Ploomes |
 | `CRON_SCHEDULE` | Expressão cron (padrão: `0 21 * * *`) |
 | `TZ` | Fuso horário (padrão: `America/Sao_Paulo`) |
+| `CLEANUP_TOKEN` | Libera as rotas de manutenção (`/api/cleanup-dupes`, `/api/delete-interaction`, `/api/run-followups`). Sem ela, as três recusam tudo |
 
 ## Como acha o cliente
 
