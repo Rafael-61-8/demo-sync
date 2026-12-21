@@ -1,3 +1,5 @@
+import { empresaNaoInformada, escolherEmpresa, palavraDeBusca } from './match'
+
 const BASE_URL = 'https://api2.ploomes.com'
 
 function headers() {
@@ -6,6 +8,8 @@ function headers() {
     'Content-Type': 'application/json'
   }
 }
+
+const MAX_BUSCA = 100
 
 export interface PloomesContact {
   Id: number
@@ -26,62 +30,15 @@ export interface PloomesDeal {
   PipelineName?: string
 }
 
-// Normaliza string para comparação: sem acento, lowercase, sem caracteres especiais
-function normalize(s: string): string {
-  return s.toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9\s]/g, '').trim()
-}
-
-// Score de similaridade entre dois nomes de empresa
-function similarityScore(found: string, searched: string): number {
-  const a = normalize(found)
-  const b = normalize(searched)
-
-  if (a === b) return 100
-  if (a.includes(b) || b.includes(a)) return 85
-
-  const wordsA = a.split(/\s+/)
-  const wordsB = b.split(/\s+/).filter(w => w.length > 2)
-  const matches = wordsB.filter(w => wordsA.some(wa => wa.includes(w) || w.includes(wa))).length
-  return (matches / Math.max(wordsB.length, 1)) * 70
-}
-
-const GENERIC_EMPRESA_NAMES = [
-  'nao identificado',
-  'nao informado',
-  'nao identificada',
-  'empresa nao informada',
-  'nao desejo identificar',
-  'empresa de ciberseguranca',
-  'nao identificada na reuniao'
-]
-
 export async function searchCompany(empresa: string): Promise<PloomesContact | null> {
-  const empresaNorm = normalize(empresa)
-  if (GENERIC_EMPRESA_NAMES.some(g => empresaNorm.includes(g))) {
+  const palavra = empresaNaoInformada(empresa) ? null : palavraDeBusca(empresa)
+  if (!palavra) {
     console.warn(`[Ploomes] Nome genérico ignorado: "${empresa}"`)
     return null
   }
 
-  // Remove sufixos comuns para a chave de busca
-  const skip = new Set(['ltda', 'sa', 'me', 'epp', 'eireli', 'ss', 'sas', 'de', 'e', 'da', 'do'])
-  const words = empresa.split(/\s+/).filter(w => w.length >= 3 && !skip.has(w.toLowerCase()))
-
-  if (words.length === 0) return null
-
-  // Busca pela palavra mais significativa (mais longa, não genérica)
-  const genericWords = new Set(['consultoria', 'servicos', 'solucoes', 'grupo', 'gestao', 'tecnologia'])
-  const uniqueWord = words
-    .sort((a, b) => {
-      const aGen = genericWords.has(normalize(a)) ? 0 : 1
-      const bGen = genericWords.has(normalize(b)) ? 0 : 1
-      return bGen - aGen || b.length - a.length
-    })[0]
-
-  const searchKey = uniqueWord.substring(0, 8)
-
-  const url = `${BASE_URL}/Contacts?$filter=contains(Name,'${encodeURIComponent(searchKey)}')&$select=Id,Name,Email,LastDealId&$top=30`
+  const chave = palavra.length > 10 ? palavra.substring(0, 8) : palavra
+  const url = `${BASE_URL}/Contacts?$filter=contains(Name,'${encodeURIComponent(chave.replace(/'/g, "''"))}')&$select=Id,Name,Email,LastDealId&$top=${MAX_BUSCA}`
 
   const res = await fetch(url, { headers: headers() })
   if (!res.ok) {
@@ -94,13 +51,9 @@ export async function searchCompany(empresa: string): Promise<PloomesContact | n
 
   if (results.length === 0) return null
 
-  const scored = results
-    .map(r => ({ ...r, score: similarityScore(r.Name, empresa) }))
-    .sort((a, b) => b.score! - a.score!)
-
-  const best = scored[0]
-  if (best.score! < 50) {
-    console.warn(`[Ploomes] Baixa confiança (score ${best.score}) para "${empresa}" → "${best.Name}"`)
+  const best = escolherEmpresa(results, empresa, results.length >= MAX_BUSCA)
+  if (!best) {
+    console.warn(`[Ploomes] Nenhum cliente certo para "${empresa}" entre ${results.length} achado(s) por "${chave}"`)
     return null
   }
 
@@ -111,7 +64,7 @@ export async function searchCompany(empresa: string): Promise<PloomesContact | n
 export async function searchByEmail(email: string): Promise<PloomesContact | null> {
   if (!email || !email.includes('@')) return null
 
-  const url = `${BASE_URL}/Contacts?$filter=Email eq '${email}'&$select=Id,Name,Email,LastDealId&$top=5`
+  const url = `${BASE_URL}/Contacts?$filter=Email eq '${encodeURIComponent(email.replace(/'/g, "''"))}'&$select=Id,Name,Email,LastDealId&$top=5`
 
   const res = await fetch(url, { headers: headers() })
   if (!res.ok) {

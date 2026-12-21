@@ -1,5 +1,6 @@
 import { google } from 'googleapis'
 import { getAuthClient } from './google-auth'
+import { escolherEvento } from './match'
 
 export interface CalendarEvent {
   id: string
@@ -8,23 +9,6 @@ export interface CalendarEvent {
   attendeeEmails: string[]
   descriptionEmails: string[]
   companyName: string | null
-}
-
-function norm(s: string): string {
-  return s.toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9\s]/g, '').trim()
-}
-
-function titleMatch(a: string, b: string): number {
-  const na = norm(a)
-  const nb = norm(b)
-  if (na === nb) return 100
-  if (na.includes(nb) || nb.includes(na)) return 85
-  const wordsA = na.split(/\s+/)
-  const wordsB = nb.split(/\s+/).filter(w => w.length > 2)
-  const matches = wordsB.filter(w => wordsA.some(wa => wa.includes(w) || w.includes(wa))).length
-  return (matches / Math.max(wordsB.length, 1)) * 70
 }
 
 // Extrai emails e nome da empresa da description do evento
@@ -97,26 +81,16 @@ export async function findEventForDoc(docTitle: string, docDate: string): Promis
       timeMin,
       timeMax,
       singleEvents: true,
-      maxResults: 100,
+      maxResults: 250,
       orderBy: 'startTime'
     })
 
     const events = res.data.items || []
     if (events.length === 0) return null
 
-    let best: { event: typeof events[0]; score: number } | null = null
-
-    for (const event of events) {
-      const summary = event.summary || ''
-      const score = titleMatch(docTitle, summary)
-      if (score >= 60 && (!best || score > best.score)) {
-        best = { event, score }
-      }
-    }
-
-    if (!best) return null
-
-    const e = best.event
+    const candidatos = events.map(event => ({ event, titulo: event.summary || '', inicio: event.start?.dateTime || event.start?.date || '' }))
+    const e = escolherEvento(candidatos, docTitle, docDate)?.event
+    if (!e) return null
 
     const attendeeEmails = (e.attendees || [])
       .map(a => a.email || '')

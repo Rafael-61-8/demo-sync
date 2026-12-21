@@ -68,6 +68,18 @@ pm2 save
 | `CRON_SCHEDULE` | Expressão cron (padrão: `0 21 * * *`) |
 | `TZ` | Fuso horário (padrão: `America/Sao_Paulo`) |
 
+## Como acha o cliente
+
+`src/tools/match.ts` compara nomes, e a regra é uma só: na dúvida, não grava em cliente nenhum (o documento fica como "não encontrado").
+
+- Palavra inteira, e nenhuma some do nome: a diferença entre os dois só pode ser um ramo ou um lugar que um lado informa e o outro não
+  ("Orvalho" casa com "Orvalho Engenharia"; "Orvalho Engenharia" não casa com "Orvalho Contabilidade").
+- Só ramo, lugar ou prenome em comum não basta. Nomes de 2 letras, como "3e", contam. Mais de um cliente possível: nenhum.
+- Evento da agenda: precisa ter o nome do cliente. Título sem nome só vale se houver um único igual a menos de 24 h.
+- Se a lista de documentos já processados não vier do Supabase, a rodada para, para não gravar tudo de novo.
+
+Testes, sem rede: `npm test`.
+
 ## Logs
 
 - Docs processados: `data/processed.json`

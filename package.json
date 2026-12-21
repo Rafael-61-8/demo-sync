@@ -7,6 +7,7 @@
     "now": "ts-node src/index.ts --now",
     "auth": "ts-node src/auth.ts",
     "build": "tsc",
+    "test": "node -r ts-node/register/transpile-only --test testes/match.test.ts testes/processados.test.ts",
     "start:prod": "node dist/index.js"
   },
   "keywords": [],
