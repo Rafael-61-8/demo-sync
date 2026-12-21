@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { createClient } from '@supabase/supabase-js'
+import { supabase as sb } from '../tools/supabase'
 import { google } from 'googleapis'
 import { getAuthClient } from '../tools/google-auth'
 
@@ -39,8 +39,6 @@ async function findEventWide(docTitle: string, docDate: string) {
     return best?.start || null
   } catch { return null }
 }
-
-const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!)
 
 async function run() {
   console.log('🔍 Buscando registros para atualizar datas...')

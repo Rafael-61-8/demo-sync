@@ -1,0 +1,196 @@
+/* Recrutei Design System: tokens para HTML, Artifact e app (Next.js/Tailwind).
+   Fonte: CSS do produto ao vivo (app.recrutei.com.br/design-system, lido em 17/11/2026),
+   que confirmou e completou o DESIGN.md do Otávio (30/10/2026). Valores literais só aqui.
+   Uso: copiar este bloco inteiro e referenciar SEMPRE por var(--token). */
+
+
+:root {
+  color-scheme: light;
+  --font-sans: 'Roboto Variable', 'Roboto', Arial, sans-serif;
+
+  /* marca */
+  --primary: #4169e1;
+  --primary-foreground: #f8f8f8;
+  --primary-dark: #091f5d;
+  --hover-primary: #2854c5;
+  --secondary: #071742;
+  --secondary-foreground: #f8f8f8;
+  --secondary-dark: #06152b;
+  --tertiary: #ecf0fc;
+  --tertiary-purple: #eadeff;
+  --brand-roxo: #763ddb;
+  --brand-laranja: #db5a3d;
+  --primary-25: #fbfcff;
+  --primary-50: #d8e7ff;
+  --primary-100: #86a9ff;
+  --white: #f8f8f8;
+  --pure-white: #ffffff;
+
+  /* superfícies */
+  --canvas: #e7edf0;
+  --background: #ffffff;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #4f4f4f;
+  --subtle: #fafbfc;
+  --muted: #ececec;
+  --accent: #ececec;
+  --accent-foreground: #4f4f4f;
+  --neutral: #d9d9d9;
+  --neutral-100: #f3f3f3;
+  --neutral-200: #c9c9c9;
+  --neutral-300: #ededed;
+  --neutral-600: #767676;
+  --table-header-bg: #f5f5f5;
+  --segmented-track: #f5f7fb;
+  --sidebar: #071742;
+  --sidebar-foreground: #f8f8f8;
+  --sidebar-accent: #3e6cdc26;
+  --sidebar-border: #ffffff1a;
+
+  /* texto */
+  --foreground: #333333;
+  --foreground-muted: #4f4f4f;
+  --foreground-subtle: #767676;
+  --foreground-disabled: #949494;
+  --foreground-inverse: #ffffff;
+  --foreground-brand: #4169e1;
+  --card-foreground: #4f4f4f;
+  --table-cell-foreground: #282828;
+  --table-header-foreground: rgb(51 51 51 / 80%);
+  --muted-foreground: #bebebe;
+  --segmented-foreground: #272727;
+  --icon-muted: #757d8a;
+  --icon-rating: #ffab00;
+
+  /* status */
+  --destructive: #d82b24;
+  --destructive-foreground: #ffdad9;
+  --destructive-hover: #ff8984;
+  --success: #12771a;
+  --success-foreground: #e5f0e6;
+  --alert-success: #006d08;
+  --alert-bg-success: #ebffed;
+  --alert-warning: #a46101;
+  --alert-bg-warning: #fffbe6;
+  --alert-info: #3b66d3;
+  --alert-bg-info: #e5efff;
+  --alert-danger: #d82b24;
+  --alert-bg-danger: #ffe6e5;
+
+  /* tags */
+  --tag-blue: #061542;
+  --tag-bg-blue: #ebeef5;
+  --tag-pink: #db3d78;
+  --tag-bg-pink: #ffccdf;
+
+  /* bordas */
+  --border: #ececec;
+  --border-100: #818181;
+  --border-200: #d5d5d5;
+  --border-300: #dfe1e6;
+  --border-400: #a8a8a8;
+  --input: #9b9ea0;
+  --table-divider: #d4d4d4;
+  --ring: #4169e1;
+
+  /* raios */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-4xl: 24px;
+  --radius-field: 17px;
+  --radius-input: 30px;
+  --radius-dialog: 30px;
+  --radius-full: 9999px;
+
+  /* espaçamento (escala Tailwind, base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* gráficos (chart-1..5) e DISC */
+  --chart-1: #4169e1;
+  --chart-2: #12771a;
+  --chart-3: #dbc13d;
+  --chart-4: #db5a3d;
+  --chart-5: #763ddb;
+
+  /* sombra (valores reais do produto): surface = barra/cabeçalho preso ao layout;
+     overlay = modal, drawer, menu; popover = balão pequeno. Card fixo não tem sombra. */
+  --shadow-surface: 0 4px 14px 0 #bdd1df4d;
+  --shadow-overlay: 0 12px 32px -6px #0f172a29, 0 4px 10px -2px #0f172a14, 0 0 0 1px #0f172a0d;
+  --shadow-popover: 1px 1px 5.5px 1px #0000001a;
+
+  /* camadas (valores reais do produto) */
+  --z-page-sticky: 40;
+  --z-page-floating: 50;
+  --z-navbar: 100;
+  --z-overlay: 400;
+  --z-overlay-floating: 500;
+  --z-tooltip: 600;
+
+  --page-max: 1309px;
+  --header-max: 1500px;
+}
+
+/* Tema escuro: só em app com seletor de tema. Página e Artifact para o time ficam no claro. */
+.dark {
+  color-scheme: dark;
+  --canvas: #131519;
+  --background: #1b1e24;
+  --card: #1b1e24;
+  --subtle: #22262d;
+  --neutral-100: #22262d;
+  --popover: #2a2e36;
+  --muted: #22262d;
+  --table-header-bg: #22262d;
+  --foreground: #e1e4e9;
+  --foreground-muted: #b4bac4;
+  --foreground-subtle: #9aa1ad;
+  --foreground-disabled: #737a86;
+  --card-foreground: #b4bac4;
+  --table-cell-foreground: #e1e4e9;
+  --muted-foreground: #7d8490;
+  --icon-muted: #a3aab5;
+  --primary: #86a9ff;
+  --primary-foreground: #131519;
+  --hover-primary: #a9c2ff;
+  --brand-roxo: #c9a6ff;
+  --secondary: #e1e4e9;
+  --secondary-dark: #e1e4e9;
+  --border: #2e333b;
+  --border-200: #2e333b;
+  --border-300: #2e333b;
+  --table-divider: #3a4049;
+  --input: #4a505b;
+  --border-400: #4a505b;
+  --alert-bg-warning: #39352e;
+  --alert-warning: #f2c46b;
+  --alert-bg-success: #293732;
+  --alert-success: #7fd48a;
+  --alert-bg-danger: #3b2f33;
+  --alert-danger: #fd9891;
+  --alert-bg-info: #2a3143;
+  --alert-info: #86a9ff;
+  --shadow-overlay: 0 0 0 1px #3a3f48, 0 8px 24px rgb(0 0 0 / 60%);
+  --shadow-popover: 0 0 0 1px #3a3f48;
+  --shadow-surface: 0 0 0 1px #2e333b;
+}
+
+html, body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--foreground-muted);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}

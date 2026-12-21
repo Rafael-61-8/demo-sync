@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 process.env.SUPABASE_URL ||= 'http://127.0.0.1:9'
-process.env.SUPABASE_ANON_KEY ||= 'teste'
+process.env.SUPABASE_SERVICE_KEY = 'sb_secret_teste'
 const { supabase } = require('../src/tools/supabase')
 const { getProcessedDocIds } = require('../src/memory/supabase-store')
 

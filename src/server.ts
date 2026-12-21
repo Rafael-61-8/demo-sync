@@ -3,20 +3,35 @@ import path from 'path'
 import { supabase } from './tools/supabase'
 import { autorizado } from './tools/autorizacao'
 import { syncFollowUps } from './workflows/sync-followups'
+import { syncSingleDoc } from './workflows/sync-demos'
+import { painelStore } from './memory/painel-store'
+import { rotasPainel, Dependencias } from './api/painel'
+import { SENHA_MINIMA } from './tools/sessao'
 
 const PORT = parseInt(process.env.DASHBOARD_PORT || '3000')
 
-export function startServer() {
+const CSP = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self' https://fonts.googleapis.com",
+  'font-src https://fonts.gstatic.com', "img-src 'self'", "connect-src 'self'",
+  "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'"
+].join('; ')
+
+export function criarApp(deps: Dependencias) {
   const app = express()
+  app.disable('x-powered-by')
+  app.set('trust proxy', 1) // o proxy do Coolify informa o endereço de quem chama
 
-  app.use(express.static(path.join(__dirname, '../public')))
-
-  app.get('/api/config', (_req, res) => {
-    res.json({
-      supabaseUrl: process.env.SUPABASE_URL || '',
-      supabaseKey: process.env.SUPABASE_ANON_KEY || ''
+  app.use((_req, res, next) => {
+    res.set({
+      'Content-Security-Policy': CSP,
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Strict-Transport-Security': 'max-age=31536000'
     })
+    next()
   })
+  app.use('/api/painel', rotasPainel(deps))
+  app.use(express.static(path.join(__dirname, '../public')))
 
   // Endpoint temporário — apaga interações duplicadas no Ploomes
   app.get('/api/cleanup-dupes', async (req, res) => {
@@ -82,7 +97,7 @@ export function startServer() {
   app.get('/api/delete-interaction', async (req, res) => {
     if (!autorizado(req.query.token)) return res.status(401).json({ error: 'Unauthorized' })
     const id = req.query.id
-    if (!id) return res.status(400).json({ error: 'id obrigatorio' })
+    if (typeof id !== 'string' || !/^\d+$/.test(id)) return res.status(400).json({ error: 'id deve ser um numero' })
     const r = await fetch(`https://api2.ploomes.com/InteractionRecords(${id})`, {
       method: 'DELETE',
       headers: { 'User-Key': process.env.PLOOMES_USER_KEY! }
@@ -97,7 +112,14 @@ export function startServer() {
     syncFollowUps({ hoursBack: 48 }).catch(console.error)
   })
 
-  app.listen(PORT, () => {
+  return app
+}
+
+export function startServer() {
+  if ((process.env.PAINEL_SENHA || '').length < SENHA_MINIMA) {
+    console.warn(`⚠️  PAINEL_SENHA ausente ou com menos de ${SENHA_MINIMA} caracteres: ninguém entra no painel`)
+  }
+  criarApp({ store: painelStore, processar: syncSingleDoc }).listen(PORT, () => {
     console.log(`🌐 Dashboard: http://localhost:${PORT}`)
   })
 }

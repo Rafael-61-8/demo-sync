@@ -1,642 +1,98 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="h-full">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Demo Sync</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>Demo Sync Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: { extend: {} }
-    }
-  </script>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; background: #0b0b13; color: #cbd5e1; font-family: -apple-system, 'Inter', 'Segoe UI', sans-serif; font-size: 13px; }
-    .mono { font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #2d2d42; border-radius: 2px; }
-    .log-info  { color: #94a3b8; }
-    .log-warn  { color: #f59e0b; }
-    .log-error { color: #f87171; }
-    .log-success { color: #4ade80; }
-    .run-item { cursor: pointer; padding: 10px 16px; border-left: 2px solid transparent; transition: all 0.15s; }
-    .run-item:hover { background: rgba(99,102,241,0.07); }
-    .run-item.active { background: rgba(99,102,241,0.12); border-left-color: #6366f1; }
-    .tab-btn { padding: 5px 14px; border-radius: 5px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; outline: none; }
-    .tab-btn.active { background: #6366f1; color: #fff; }
-    .tab-btn.inactive { background: transparent; color: #64748b; }
-    .tab-btn.inactive:hover { color: #cbd5e1; background: #1e1e2e; }
-    .stat-card { background: #12121e; border: 1px solid #1e1e2e; border-radius: 10px; padding: 16px 20px; }
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .spinning { display: inline-block; animation: spin 1.2s linear infinite; }
-    .filter-btn { padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; background: transparent; color: #4b5563; }
-    .filter-btn:hover { background: #1e1e2e; color: #cbd5e1; }
-    .filter-btn.active { background: #1e1e2e; border-color: #2d2d42; color: #cbd5e1; }
-    .doc-row { border-bottom: 1px solid rgba(30,30,46,.8); }
-    .doc-row:hover .row-actions { opacity: 1; }
-    .row-actions { opacity: 0; transition: opacity 0.15s; }
-    .score-bar { display:inline-flex; align-items:center; gap:5px; }
-    .score-pip { width:28px; height:4px; border-radius:2px; }
-  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/painel.css">
+  <script src="/tema.js"></script>
+  <script src="/painel.js" defer></script>
 </head>
 <body>
 
-<div style="display:flex; flex-direction:column; height:100vh;">
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-tema" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+</svg>
 
-  <!-- Header -->
-  <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 24px; background:#0f0f1c; border-bottom:1px solid #1e1e2e; flex-shrink:0;">
-    <div style="display:flex; align-items:center; gap:10px;">
-      <span style="color:#6366f1; font-size:18px;">⚡</span>
-      <span style="color:#fff; font-weight:600; font-size:15px;">Demo Sync</span>
-      <span style="color:#374151; font-size:13px;">/ Dashboard</span>
+<main id="tela-login" class="login" hidden>
+  <form id="form-login" class="card login-card">
+    <h1>Demo Sync</h1>
+    <p class="apoio">Resumos de demo enviados ao Ploomes. Acesso só do time.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required aria-describedby="login-erro">
+    <p id="login-erro" class="erro" role="alert"></p>
+    <button class="botao primario" id="botao-entrar">Entrar</button>
+  </form>
+</main>
+
+<div id="tela-painel" class="pagina" hidden>
+  <header class="topo">
+    <h1>Demo Sync</h1>
+    <div class="acoes">
+      <button class="botao primario" id="abrir-envio"><svg><use href="#i-mais"/></svg>Enviar documento</button>
+      <button class="botao icone" id="trocar-tema" title="Trocar tema" aria-label="Trocar tema"><svg><use href="#i-tema"/></svg></button>
+      <button class="botao icone" id="sair" title="Sair" aria-label="Sair"><svg><use href="#i-sair"/></svg></button>
     </div>
-    <div style="display:flex; align-items:center; gap:12px;">
-      <button onclick="openSendModal()" style="display:flex; align-items:center; gap:6px; background:#6366f1; color:#fff; border:none; border-radius:6px; padding:6px 14px; font-size:12px; font-weight:500; cursor:pointer; transition:opacity .15s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
-        ＋ Enviar documento
-      </button>
-      <div id="conn-status" style="display:flex; align-items:center; gap:6px; font-size:11px; color:#4b5563;">
-        <span id="conn-dot" style="width:7px; height:7px; border-radius:50%; background:#374151; display:inline-block;"></span>
-        <span id="conn-label">Conectando...</span>
+  </header>
+
+  <section class="numeros" aria-label="Resumo">
+    <div class="card"><span class="rotulo">Execuções</span><strong id="n-rodadas">…</strong></div>
+    <div class="card"><span class="rotulo">Documentos únicos</span><strong id="n-docs">…</strong></div>
+    <div class="card"><span class="rotulo">Enviados ao Ploomes</span><strong id="n-taxa">…</strong></div>
+    <button class="card" id="abrir-nf"><span class="rotulo">Não encontrados</span><strong id="n-nf">…</strong><span class="ver">Ver lista</span></button>
+  </section>
+
+  <div class="corpo">
+    <nav class="card lista" aria-label="Execuções">
+      <h2>Execuções</h2>
+      <div id="rodadas"></div>
+    </nav>
+    <section class="card detalhe">
+      <div id="cabecalho" class="cabecalho"></div>
+      <div class="abas" role="tablist">
+        <button role="tab" id="aba-docs" aria-controls="painel-docs">Documentos</button>
+        <button role="tab" id="aba-logs" aria-controls="painel-logs">Registro</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Stats Bar -->
-  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding:16px 24px; border-bottom:1px solid #1e1e2e; flex-shrink:0;">
-    <div class="stat-card">
-      <div style="color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">Execuções</div>
-      <div id="stat-runs" style="color:#fff; font-size:26px; font-weight:700;">—</div>
-    </div>
-    <div class="stat-card">
-      <div style="color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">Docs Únicos</div>
-      <div id="stat-total" style="color:#fff; font-size:26px; font-weight:700;">—</div>
-      <div style="color:#374151; font-size:10px; margin-top:2px;">sem duplicatas</div>
-    </div>
-    <div class="stat-card">
-      <div style="color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">Taxa de Sucesso</div>
-      <div id="stat-rate" style="color:#4ade80; font-size:26px; font-weight:700;">—</div>
-      <div style="color:#374151; font-size:10px; margin-top:2px;">por doc único</div>
-    </div>
-    <div class="stat-card" style="cursor:pointer;" onclick="showNotFound()" title="Clique para ver os não encontrados">
-      <div style="color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">Não Encontrados ↗</div>
-      <div id="stat-nf" style="color:#fbbf24; font-size:26px; font-weight:700;">—</div>
-    </div>
-  </div>
-
-  <!-- Main -->
-  <div style="display:flex; flex:1; overflow:hidden;">
-
-    <!-- Sidebar -->
-    <div style="width:240px; border-right:1px solid #1e1e2e; display:flex; flex-direction:column; flex-shrink:0;">
-      <div style="padding:10px 16px; border-bottom:1px solid #1e1e2e;">
-        <span style="font-size:10px; color:#4b5563; text-transform:uppercase; letter-spacing:.08em;">Execuções</span>
+      <div id="painel-docs" role="tabpanel" aria-labelledby="aba-docs">
+        <div id="filtros" class="filtros"></div>
+        <div id="docs"></div>
       </div>
-      <div id="runs-list" style="flex:1; overflow-y:auto; padding:4px 0;">
-        <div style="padding:24px 16px; text-align:center; color:#374151; font-size:12px;">Carregando...</div>
-      </div>
-    </div>
-
-    <!-- Detail -->
-    <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
-
-      <!-- Run Header -->
-      <div id="run-header" style="padding:12px 24px; border-bottom:1px solid #1e1e2e; background:#0f0f1c; flex-shrink:0; min-height:52px;">
-        <div style="color:#374151; font-size:12px; margin-top:4px;">Selecione uma execução para ver os detalhes</div>
-      </div>
-
-      <!-- Tabs -->
-      <div id="run-tabs" style="display:none; padding:8px 24px; border-bottom:1px solid #1e1e2e; flex-shrink:0;">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <div style="display:flex; gap:4px;">
-            <button class="tab-btn active" id="tab-logs" onclick="switchTab('logs')">Logs <span id="tab-logs-count" style="opacity:.6;"></span></button>
-            <button class="tab-btn inactive" id="tab-docs" onclick="switchTab('docs')">Documentos <span id="tab-docs-count" style="opacity:.6;"></span></button>
-          </div>
-          <div id="docs-filter" style="display:none; gap:4px; display:none;">
-            <button class="filter-btn active" onclick="filterDocs('all')" id="filter-all">Todos</button>
-            <button class="filter-btn" onclick="filterDocs('success')" id="filter-success" style="color:#4ade80;">✓ Sucesso</button>
-            <button class="filter-btn" onclick="filterDocs('not_found')" id="filter-nf" style="color:#fbbf24;">⚠ Não encontrado</button>
-            <button class="filter-btn" onclick="filterDocs('error')" id="filter-error" style="color:#f87171;">✗ Erro</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Panels -->
-      <div style="flex:1; overflow:hidden; position:relative;">
-
-        <!-- Logs Panel -->
-        <div id="panel-logs" style="position:absolute; inset:0; overflow-y:auto; padding:12px 20px; line-height:1.7; font-family:'SF Mono','Fira Code','Consolas',monospace; font-size:12px;">
-          <div style="color:#374151; text-align:center; padding:40px 0; font-size:12px;">Selecione uma execução</div>
-        </div>
-
-        <!-- Docs Panel -->
-        <div id="panel-docs" style="position:absolute; inset:0; overflow-y:auto; display:none;">
-          <table style="width:100%; border-collapse:collapse;">
-            <thead style="position:sticky; top:0; background:#0f0f1c; z-index:1;">
-              <tr style="border-bottom:1px solid #1e1e2e;">
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;">Data</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;">Documento</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;">Empresa</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;">Pessoa</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;">Status</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;">Estratégia</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;">Score</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;">Interaction ID</th>
-                <th style="padding:10px 16px; text-align:left; color:#4b5563; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.05em;"></th>
-              </tr>
-            </thead>
-            <tbody id="docs-tbody"></tbody>
-          </table>
-          <div id="docs-empty" style="padding:40px; text-align:center; color:#374151; font-size:12px; display:none;">Nenhum documento nesta execução</div>
-        </div>
-
-      </div>
-    </div>
+      <div id="painel-logs" role="tabpanel" aria-labelledby="aba-logs" class="registro" hidden></div>
+    </section>
   </div>
 </div>
 
-<!-- Modal: Não Encontrados -->
-<div id="nf-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:100; align-items:center; justify-content:center;">
-  <div style="background:#12121e; border:1px solid #2d2d42; border-radius:12px; padding:28px 32px; width:640px; max-width:94vw; max-height:80vh; display:flex; flex-direction:column;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
-      <span style="color:#fff; font-weight:600; font-size:15px;">⚠️ Não encontrados no Ploomes</span>
-      <button onclick="document.getElementById('nf-modal').style.display='none'" style="background:none; border:none; color:#4b5563; font-size:18px; cursor:pointer;">✕</button>
+<dialog id="modal-envio">
+  <form method="dialog" id="form-envio">
+    <h2>Enviar documento</h2>
+    <p class="apoio">O sistema procura a empresa no Ploomes e cria a interação no cliente.</p>
+    <label for="doc">Link ou ID do documento</label>
+    <input id="doc" type="text" placeholder="https://docs.google.com/document/d/…" autocomplete="off" aria-describedby="envio-erro">
+    <p id="envio-erro" class="erro" role="alert"></p>
+    <div class="rodape">
+      <button type="button" class="botao" data-fechar>Cancelar</button>
+      <button type="submit" class="botao primario" id="botao-enviar">Enviar</button>
     </div>
-    <div style="color:#64748b; font-size:12px; margin-bottom:16px;">Docs que tentamos enviar mas a empresa não foi encontrada no Ploomes. Clique em "↺ Reprocessar" para tentar novamente.</div>
-    <div id="nf-list" style="overflow-y:auto; flex:1;">
-      <div style="color:#374151; text-align:center; padding:24px;">Carregando...</div>
-    </div>
+  </form>
+</dialog>
+
+<dialog id="modal-nf" class="largo">
+  <div class="modal-topo">
+    <h2>Não encontrados no Ploomes</h2>
+    <button class="botao icone" data-fechar title="Fechar" aria-label="Fechar"><svg><use href="#i-fechar"/></svg></button>
   </div>
-</div>
+  <p class="apoio">A empresa destes documentos não foi achada no Ploomes. Depois de corrigir o cadastro, reprocesse.</p>
+  <div id="lista-nf"></div>
+</dialog>
 
-<!-- Modal: Enviar documento manualmente -->
-<div id="send-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:100; align-items:center; justify-content:center;">
-  <div style="background:#12121e; border:1px solid #2d2d42; border-radius:12px; padding:28px 32px; width:480px; max-width:90vw;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
-      <span style="color:#fff; font-weight:600; font-size:15px;">Enviar documento</span>
-      <button onclick="closeSendModal()" style="background:none; border:none; color:#4b5563; font-size:18px; cursor:pointer; padding:0 4px;" onmouseover="this.style.color='#cbd5e1'" onmouseout="this.style.color='#4b5563'">✕</button>
-    </div>
-    <div style="color:#64748b; font-size:12px; margin-bottom:16px;">Cole a URL do Google Drive ou o ID do documento. O sistema vai buscar a empresa no Ploomes e criar a interação.</div>
-    <label style="color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.05em;">URL ou ID do documento</label>
-    <input id="send-doc-input" type="text" placeholder="https://docs.google.com/document/d/..."
-      style="width:100%; margin-top:6px; margin-bottom:18px; background:#0b0b13; border:1px solid #2d2d42; border-radius:6px; padding:9px 12px; color:#cbd5e1; font-size:13px; outline:none; font-family:inherit;"
-      onfocus="this.style.borderColor='#6366f1'" onblur="this.style.borderColor='#2d2d42'"
-      onkeydown="if(event.key==='Enter') submitSendDoc()">
-    <div id="send-status" style="font-size:12px; margin-bottom:14px; min-height:18px;"></div>
-    <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button onclick="closeSendModal()" style="background:#1e1e2e; color:#94a3b8; border:1px solid #2d2d42; border-radius:6px; padding:7px 18px; font-size:13px; cursor:pointer;">Cancelar</button>
-      <button id="send-btn" onclick="submitSendDoc()" style="background:#6366f1; color:#fff; border:none; border-radius:6px; padding:7px 18px; font-size:13px; font-weight:500; cursor:pointer;">Processar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
-<div id="toast" style="display:none; position:fixed; bottom:24px; right:24px; background:#1e1e2e; border:1px solid #2d2d42; border-radius:8px; padding:12px 18px; font-size:13px; color:#cbd5e1; z-index:200; max-width:340px;"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script>
-  const { createClient } = supabase
-
-  let sb = null
-  let runs = []
-  let currentRunId = null
-  let realtimeChannel = null
-  let currentDocs = []
-  let currentDocsFilter = 'all'
-
-  // ── Init ─────────────────────────────────────────────────────────────
-  async function init() {
-    let config
-    try {
-      config = await fetch('/api/config').then(r => r.json())
-    } catch {
-      setConn(false, 'Servidor offline')
-      return
-    }
-
-    if (!config.supabaseUrl) { setConn(false, 'Config inválida'); return }
-
-    sb = createClient(config.supabaseUrl, config.supabaseKey)
-    setConn(true, 'Conectado')
-
-    await loadStats()
-    await loadRuns()
-  }
-
-  // ── Connection badge ──────────────────────────────────────────────────
-  function setConn(ok, label) {
-    document.getElementById('conn-dot').style.background = ok ? '#4ade80' : '#f87171'
-    document.getElementById('conn-label').textContent = label
-    document.getElementById('conn-label').style.color = ok ? '#4ade80' : '#f87171'
-  }
-
-  // ── Stats ─────────────────────────────────────────────────────────────
-  async function loadStats() {
-    // Busca todos os logs e deduplica por doc_id (mais recente por doc)
-    const { data: logs } = await sb.from('sync_logs')
-      .select('doc_id,status')
-      .order('created_at', { ascending: false })
-
-    if (!logs || logs.length === 0) {
-      ['stat-runs','stat-total','stat-rate','stat-nf'].forEach(id => document.getElementById(id).textContent = '0')
-      return
-    }
-
-    // Mantém apenas o status mais recente por doc_id
-    const seen = new Map()
-    for (const row of logs) {
-      if (!seen.has(row.doc_id)) seen.set(row.doc_id, row.status)
-    }
-
-    const uniqueDocs = Array.from(seen.values())
-    const total = uniqueDocs.length
-    const success = uniqueDocs.filter(s => s === 'success').length
-    const nf = uniqueDocs.filter(s => s === 'not_found').length
-    const rate = total > 0 ? Math.round(success / total * 100) : 0
-
-    // Número de syncs (runs finalizadas)
-    const { data: runs } = await sb.from('sync_runs').select('status')
-    const doneRuns = (runs || []).filter(r => r.status !== 'running').length
-
-    document.getElementById('stat-runs').textContent = doneRuns
-    document.getElementById('stat-total').textContent = total
-    document.getElementById('stat-rate').textContent = total > 0 ? rate + '%' : '—'
-    document.getElementById('stat-nf').textContent = nf
-  }
-
-  // ── Runs List ─────────────────────────────────────────────────────────
-  async function loadRuns() {
-    const { data } = await sb.from('sync_runs').select('*').order('started_at', { ascending: false }).limit(50)
-    runs = data || []
-    renderRunsList()
-    if (runs.length > 0) selectRun(runs[0].id)
-  }
-
-  function renderRunsList() {
-    const el = document.getElementById('runs-list')
-    if (runs.length === 0) {
-      el.innerHTML = '<div style="padding:24px 16px; text-align:center; color:#374151; font-size:12px;">Nenhuma execução ainda</div>'
-      return
-    }
-    el.innerHTML = runs.map(run => {
-      const d = new Date(run.started_at)
-      const dateStr = d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })
-      const timeStr = d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
-      const isActive = run.id === currentRunId
-      const isRunning = run.status === 'running'
-
-      const icon = isRunning
-        ? '<span class="spinning" style="color:#818cf8;">⟳</span>'
-        : run.status === 'done'
-          ? '<span style="color:#4ade80;">✓</span>'
-          : run.status === 'interrupted'
-            ? '<span style="color:#f59e0b;" title="Interrompido (processo reiniciado)">⚡</span>'
-            : '<span style="color:#f87171;">✗</span>'
-
-      const counters = !isRunning && (run.total||0) > 0
-        ? `<div style="margin-top:4px; display:flex; gap:8px; font-size:11px;">
-             <span style="color:#4ade80;">${run.success_count||0}✓</span>
-             <span style="color:#fbbf24;">${run.not_found_count||0}⚠</span>
-             ${(run.error_count||0) > 0 ? `<span style="color:#f87171;">${run.error_count}✗</span>` : ''}
-           </div>`
-        : isRunning ? '<div style="color:#818cf8; font-size:11px; margin-top:3px;">● Rodando...</div>' : ''
-
-      const sub = !isRunning && (run.total||0) > 0
-        ? `<div style="color:#4b5563; font-size:11px;">${run.total} docs</div>`
-        : ''
-
-      return `
-        <div class="run-item ${isActive ? 'active' : ''}" onclick="selectRun('${run.id}')">
-          <div style="display:flex; align-items:center; justify-content:space-between;">
-            <span style="color:${isActive ? '#a5b4fc' : '#94a3b8'}; font-size:12px; font-weight:500;">${dateStr} ${timeStr}</span>
-            ${icon}
-          </div>
-          ${sub}
-          ${counters}
-        </div>`
-    }).join('')
-  }
-
-  // ── Select Run ────────────────────────────────────────────────────────
-  async function selectRun(runId) {
-    currentRunId = runId
-    renderRunsList()
-
-    if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null }
-
-    const run = runs.find(r => r.id === runId)
-    if (!run) return
-
-    renderRunHeader(run)
-    document.getElementById('run-tabs').style.display = 'block'
-
-    await Promise.all([loadLogs(runId), loadDocs(runId)])
-
-    if (run.status === 'running') subscribeToRun(runId)
-  }
-
-  function renderRunHeader(run) {
-    const d = new Date(run.started_at)
-    const dateStr = d.toLocaleString('pt-BR')
-    const dur = run.finished_at
-      ? Math.round((new Date(run.finished_at) - d) / 1000) + 's'
-      : run.status === 'running' ? 'em andamento' : '—'
-
-    const badge = run.status === 'running'
-      ? '<span style="background:rgba(99,102,241,.2); color:#818cf8; border:1px solid rgba(99,102,241,.3); padding:2px 10px; border-radius:20px; font-size:11px;">● Rodando</span>'
-      : run.status === 'done'
-        ? '<span style="background:rgba(74,222,128,.1); color:#4ade80; border:1px solid rgba(74,222,128,.2); padding:2px 10px; border-radius:20px; font-size:11px;">✓ Concluído</span>'
-        : run.status === 'interrupted'
-          ? '<span style="background:rgba(245,158,11,.1); color:#f59e0b; border:1px solid rgba(245,158,11,.2); padding:2px 10px; border-radius:20px; font-size:11px;">⚡ Interrompido</span>'
-          : '<span style="background:rgba(248,113,113,.1); color:#f87171; border:1px solid rgba(248,113,113,.2); padding:2px 10px; border-radius:20px; font-size:11px;">✗ Erro</span>'
-
-    document.getElementById('run-header').innerHTML = `
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span style="color:#fff; font-weight:600;">${dateStr}</span>
-          ${badge}
-        </div>
-        <div style="display:flex; gap:16px; font-size:11px; color:#64748b;">
-          <span><b style="color:#4ade80;">${run.success_count||0}</b> sucesso</span>
-          <span><b style="color:#fbbf24;">${run.not_found_count||0}</b> não encontrado</span>
-          <span><b style="color:#f87171;">${run.error_count||0}</b> erro</span>
-          <span>duração: ${dur}</span>
-        </div>
-      </div>`
-  }
-
-  // ── Logs ──────────────────────────────────────────────────────────────
-  async function loadLogs(runId) {
-    const { data } = await sb.from('sync_output').select('*').eq('run_id', runId).order('created_at', { ascending: true })
-    const el = document.getElementById('panel-logs')
-    if (!data || data.length === 0) {
-      el.innerHTML = '<div style="color:#374151; text-align:center; padding:40px 0; font-size:12px;">Sem logs para esta execução</div>'
-      return
-    }
-    el.innerHTML = data.map(logLineHTML).join('')
-    el.scrollTop = el.scrollHeight
-  }
-
-  function logLineHTML(log) {
-    const t = new Date(log.created_at).toLocaleTimeString('pt-BR')
-    const msg = esc(log.message)
-    return `<div class="log-${log.level||'info'}" style="padding:1px 0; white-space:pre-wrap; word-break:break-word;"><span style="color:#1e3a5f; user-select:none;">${t}  </span>${msg}</div>`
-  }
-
-  function appendLog(log) {
-    const el = document.getElementById('panel-logs')
-    const wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40
-    el.insertAdjacentHTML('beforeend', logLineHTML(log))
-    if (wasAtBottom) el.scrollTop = el.scrollHeight
-  }
-
-  // ── Docs ──────────────────────────────────────────────────────────────
-  async function loadDocs(runId) {
-    const { data } = await sb.from('sync_logs').select('*').eq('run_id', runId).order('created_at', { ascending: true })
-    currentDocs = data || []
-    currentDocsFilter = 'all'
-    updateTabCounts()
-    renderDocsTable(currentDocs)
-  }
-
-  function updateTabCounts() {
-    const { data: logs } = { data: null }
-    // Contagem de logs no painel de logs via DOM
-    const logLines = document.getElementById('panel-logs').children.length
-    document.getElementById('tab-logs-count').textContent = logLines > 0 ? `(${logLines})` : ''
-    document.getElementById('tab-docs-count').textContent = currentDocs.length > 0 ? `(${currentDocs.length})` : ''
-  }
-
-  function filterDocs(status) {
-    currentDocsFilter = status
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
-    document.getElementById('filter-' + (status === 'not_found' ? 'nf' : status)).classList.add('active')
-    const filtered = status === 'all' ? currentDocs : currentDocs.filter(d => d.status === status)
-    renderDocsTable(filtered)
-  }
-
-  function renderDocsTable(docs) {
-    const tbody = document.getElementById('docs-tbody')
-    const empty = document.getElementById('docs-empty')
-    if (docs.length === 0) {
-      tbody.innerHTML = ''
-      empty.style.display = 'block'
-      return
-    }
-    empty.style.display = 'none'
-    tbody.innerHTML = docs.map(doc => {
-      const badge = doc.status === 'success'
-        ? '<span style="color:#4ade80; background:rgba(74,222,128,.08); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:500;">✓ sucesso</span>'
-        : doc.status === 'not_found'
-          ? '<span style="color:#fbbf24; background:rgba(251,191,36,.08); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:500;">⚠ não encontrado</span>'
-          : '<span style="color:#f87171; background:rgba(248,113,113,.08); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:500;">✗ erro</span>'
-      const title = esc(truncate(doc.doc_title || '—', 40))
-      const rawDate = doc.doc_date || doc.created_at
-      const docDate = rawDate
-        ? new Date(rawDate).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit' })
-        : '—'
-      const strategyMap = {
-        'json': { icon: '📄', label: 'Extraído do JSON do doc' },
-        'title': { icon: '🔤', label: 'Nome do título do doc' },
-      }
-      let stratIcon = '—', stratTitle = ''
-      if (doc.search_strategy) {
-        if (doc.search_strategy.startsWith('email:')) { stratIcon = '📧'; stratTitle = 'Encontrado por email: ' + doc.search_strategy.split(':')[1] }
-        else if (doc.search_strategy.startsWith('calendar-company:')) { stratIcon = '📅'; stratTitle = 'Empresa da agenda: ' + doc.search_strategy.split(':')[1] }
-        else if (strategyMap[doc.search_strategy]) { stratIcon = strategyMap[doc.search_strategy].icon; stratTitle = strategyMap[doc.search_strategy].label }
-        else { stratIcon = doc.search_strategy }
-      }
-      const score = doc.match_score != null ? doc.match_score : null
-      const scoreColor = score === null ? '#374151' : score >= 80 ? '#4ade80' : score >= 50 ? '#fbbf24' : '#f87171'
-      const scoreHtml = score !== null
-        ? `<div class="score-bar"><div class="score-pip" style="background:${scoreColor}; width:${score * 0.28}px;"></div><span style="color:${scoreColor}; font-size:11px;">${score}</span></div>`
-        : '<span style="color:#374151;">—</span>'
-      const interactionHtml = doc.interaction_id
-        ? `<a href="https://app.ploomes.com/negocios?id=${doc.contact_id || ''}" target="_blank" style="color:#818cf8; font-family:'SF Mono',monospace; font-size:11px; text-decoration:none;" title="Abrir no Ploomes" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${doc.interaction_id} ↗</a>`
-        : '<span style="color:#374151;">—</span>'
-      return `
-        <tr class="doc-row" onmouseover="this.style.background='rgba(30,30,46,.4)'" onmouseout="this.style.background=''">
-          <td style="padding:8px 16px; color:#4b5563; white-space:nowrap; font-size:11px; font-family:'SF Mono',monospace;">${docDate}</td>
-          <td style="padding:8px 16px; color:#cbd5e1; max-width:240px;" title="${esc(doc.doc_title||'')}">${title}</td>
-          <td style="padding:8px 16px; color:#94a3b8; white-space:nowrap;">${esc(doc.empresa||'—')}</td>
-          <td style="padding:8px 16px; color:#64748b; white-space:nowrap;">${esc(doc.pessoa||'—')}</td>
-          <td style="padding:8px 16px; white-space:nowrap;">${badge}</td>
-          <td style="padding:8px 16px; text-align:center;" title="${stratTitle}">${stratIcon}</td>
-          <td style="padding:8px 16px;">${scoreHtml}</td>
-          <td style="padding:8px 16px;">${interactionHtml}</td>
-          <td style="padding:8px 16px;" class="row-actions">
-            <button onclick="reprocessDoc('${esc(doc.doc_id)}')" style="background:rgba(99,102,241,.12); color:#818cf8; border:1px solid rgba(99,102,241,.2); border-radius:4px; padding:3px 10px; font-size:11px; cursor:pointer; white-space:nowrap;" onmouseover="this.style.background='rgba(99,102,241,.22)'" onmouseout="this.style.background='rgba(99,102,241,.12)'">↺</button>
-          </td>
-        </tr>`
-    }).join('')
-  }
-
-  // ── Realtime ──────────────────────────────────────────────────────────
-  function subscribeToRun(runId) {
-    realtimeChannel = sb.channel(`run-${runId}`)
-      .on('postgres_changes', { event:'INSERT', schema:'public', table:'sync_output', filter:`run_id=eq.${runId}` }, p => {
-        appendLog(p.new)
-      })
-      .on('postgres_changes', { event:'INSERT', schema:'public', table:'sync_logs', filter:`run_id=eq.${runId}` }, () => {
-        loadDocs(runId)
-      })
-      .on('postgres_changes', { event:'UPDATE', schema:'public', table:'sync_runs', filter:`id=eq.${runId}` }, p => {
-        const idx = runs.findIndex(r => r.id === runId)
-        if (idx !== -1) runs[idx] = { ...runs[idx], ...p.new }
-        renderRunHeader(runs[idx])
-        renderRunsList()
-        loadStats()
-        if (p.new.status !== 'running') { sb.removeChannel(realtimeChannel); realtimeChannel = null }
-      })
-      .subscribe()
-  }
-
-  // ── Tabs ──────────────────────────────────────────────────────────────
-  function switchTab(tab) {
-    const isLogs = tab === 'logs'
-    document.getElementById('panel-logs').style.display = isLogs ? 'block' : 'none'
-    document.getElementById('panel-docs').style.display = isLogs ? 'none' : 'block'
-    document.getElementById('tab-logs').className = `tab-btn ${isLogs ? 'active' : 'inactive'}`
-    document.getElementById('tab-docs').className = `tab-btn ${isLogs ? 'inactive' : 'active'}`
-    document.getElementById('docs-filter').style.display = isLogs ? 'none' : 'flex'
-    if (!isLogs) updateTabCounts()
-  }
-
-  // ── Not Found Modal ───────────────────────────────────────────────────
-  async function showNotFound() {
-    document.getElementById('nf-modal').style.display = 'flex'
-    const el = document.getElementById('nf-list')
-    el.innerHTML = '<div style="color:#374151; text-align:center; padding:24px;">Carregando...</div>'
-
-    const { data: logs } = await sb.from('sync_logs')
-      .select('doc_id,doc_title,empresa,pessoa,created_at')
-      .eq('status', 'not_found')
-      .order('created_at', { ascending: false })
-
-    // Deduplica por doc_id
-    const seen = new Map()
-    for (const row of (logs || [])) {
-      if (!seen.has(row.doc_id)) seen.set(row.doc_id, row)
-    }
-    const unique = Array.from(seen.values())
-
-    if (unique.length === 0) {
-      el.innerHTML = '<div style="color:#4ade80; text-align:center; padding:24px;">✓ Nenhum doc pendente!</div>'
-      return
-    }
-
-    el.innerHTML = unique.map(d => {
-      const dt = new Date(d.created_at).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit' })
-      return `<div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #1e1e2e; gap:12px;">
-        <div style="flex:1; min-width:0;">
-          <div style="color:#cbd5e1; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(d.doc_title||'—')}</div>
-          <div style="color:#4b5563; font-size:11px; margin-top:2px;">${dt} ${d.empresa ? '· ' + esc(d.empresa) : ''}</div>
-        </div>
-        <button onclick="reprocessDoc('${esc(d.doc_id)}'); this.textContent='Enviado ✓'; this.disabled=true; this.style.opacity='.5';"
-          style="background:rgba(99,102,241,.12); color:#818cf8; border:1px solid rgba(99,102,241,.2); border-radius:4px; padding:4px 12px; font-size:11px; cursor:pointer; white-space:nowrap;">
-          ↺ Reprocessar
-        </button>
-      </div>`
-    }).join('')
-  }
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closeSendModal()
-      document.getElementById('nf-modal').style.display = 'none'
-    }
-  })
-
-  // ── Manual Trigger ────────────────────────────────────────────────────
-  function openSendModal() {
-    document.getElementById('send-modal').style.display = 'flex'
-    document.getElementById('send-doc-input').value = ''
-    document.getElementById('send-status').innerHTML = ''
-    document.getElementById('send-btn').disabled = false
-    document.getElementById('send-btn').textContent = 'Processar'
-    setTimeout(() => document.getElementById('send-doc-input').focus(), 50)
-  }
-
-  function closeSendModal() {
-    document.getElementById('send-modal').style.display = 'none'
-  }
-
-  function extractDocId(input) {
-    input = input.trim()
-    // URL format: https://docs.google.com/document/d/DOC_ID/edit
-    const m = input.match(/\/document\/d\/([a-zA-Z0-9_-]+)/)
-    if (m) return m[1]
-    // Just an ID (no slashes, no spaces)
-    if (/^[a-zA-Z0-9_-]{20,}$/.test(input)) return input
-    return null
-  }
-
-  async function submitSendDoc() {
-    const input = document.getElementById('send-doc-input').value
-    const docId = extractDocId(input)
-    const statusEl = document.getElementById('send-status')
-    const btn = document.getElementById('send-btn')
-
-    if (!docId) {
-      statusEl.innerHTML = '<span style="color:#f87171;">URL ou ID inválido. Cole a URL completa do Google Drive.</span>'
-      return
-    }
-
-    btn.disabled = true
-    btn.textContent = 'Enviando...'
-    statusEl.innerHTML = '<span style="color:#818cf8;">Inserindo trigger...</span>'
-
-    const { error } = await sb.from('manual_triggers').insert({ doc_id: docId, doc_url: input.trim() })
-
-    if (error) {
-      statusEl.innerHTML = `<span style="color:#f87171;">Erro: ${esc(error.message)}</span>`
-      btn.disabled = false
-      btn.textContent = 'Processar'
-      return
-    }
-
-    statusEl.innerHTML = '<span style="color:#4ade80;">✓ Documento enviado! A VPS vai processá-lo em instantes.</span>'
-    btn.textContent = 'Enviado'
-    showToast('✓ Documento enviado para processamento', '#4ade80')
-    setTimeout(() => { closeSendModal(); loadRuns() }, 2000)
-  }
-
-  async function reprocessDoc(docId) {
-    if (!docId || docId === 'null') return
-    const { error } = await sb.from('manual_triggers').insert({ doc_id: docId })
-    if (error) {
-      showToast('Erro ao enviar: ' + error.message, '#f87171')
-    } else {
-      showToast('↺ Documento enviado para reprocessamento', '#818cf8')
-      setTimeout(() => loadRuns(), 1500)
-    }
-  }
-
-  function showToast(msg, color = '#cbd5e1') {
-    const el = document.getElementById('toast')
-    el.textContent = msg
-    el.style.color = color
-    el.style.display = 'block'
-    clearTimeout(el._t)
-    el._t = setTimeout(() => { el.style.display = 'none' }, 3500)
-  }
-
-  // ── Utils ─────────────────────────────────────────────────────────────
-  function esc(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-  }
-  function truncate(s, n) {
-    return s.length > n ? s.slice(0, n) + '…' : s
-  }
-
-  // keydown Escape já tratado acima
-  document.getElementById('send-modal').addEventListener('click', e => {
-    if (e.target === document.getElementById('send-modal')) closeSendModal()
-  })
-
-  init().catch(e => { console.error(e); setConn(false, 'Erro: ' + e.message) })
-</script>
+<div id="aviso" class="aviso" role="status" hidden></div>
 </body>
 </html>

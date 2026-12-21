@@ -7,7 +7,8 @@
     "now": "ts-node src/index.ts --now",
     "auth": "ts-node src/auth.ts",
     "build": "tsc",
-    "test": "node -r ts-node/register/transpile-only --test testes/match.test.ts testes/processados.test.ts testes/autorizacao.test.ts",
+    "test": "node -r ts-node/register/transpile-only --test testes/match.test.ts testes/processados.test.ts testes/autorizacao.test.ts testes/painel.test.ts",
+    "painel:teste": "node -r ts-node/register/transpile-only testes/painel-local.ts",
     "start:prod": "node dist/index.js"
   },
   "keywords": [],

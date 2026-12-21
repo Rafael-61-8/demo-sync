@@ -67,7 +67,22 @@ pm2 save
 | `PLOOMES_USER_KEY` | Chave da API do Ploomes |
 | `CRON_SCHEDULE` | Expressão cron (padrão: `0 21 * * *`) |
 | `TZ` | Fuso horário (padrão: `America/Sao_Paulo`) |
+| `SUPABASE_URL` | Endereço do projeto no Supabase |
+| `SUPABASE_SERVICE_KEY` | Chave de serviço do Supabase, só no servidor. Com a chave pública o serviço não sobe |
+| `PAINEL_SENHA` | Senha do painel, gerada ao acaso, com 16 caracteres ou mais. Sem ela ninguém entra |
+| `DASHBOARD_PORT` | Porta do painel (padrão: 3000) |
 | `CLEANUP_TOKEN` | Libera as rotas de manutenção (`/api/cleanup-dupes`, `/api/delete-interaction`, `/api/run-followups`). Sem ela, as três recusam tudo |
+
+## Painel
+
+A página pede a senha (`PAINEL_SENHA`) e só conversa com `/api/painel/*`. O navegador não recebe chave nem endereço do banco.
+
+- Sessão de 12 horas em cookie que o JavaScript não lê, guardada na memória: reiniciar o serviço ou trocar a senha derruba todas.
+- Cinco senhas erradas travam o endereço por 15 minutos. Mil no total travam novas entradas pelo mesmo tempo, até de quem tem a senha certa: aparece no log, e reiniciar o serviço libera.
+- "Enviar documento" e "Reprocessar" pedem direto ao servidor. Gravar em `manual_triggers` pelo banco não dispara mais nada.
+- O endereço da Vercel só redireciona para o do Coolify.
+
+Ver a tela com dados inventados: `npm run painel:teste` e abrir `http://localhost:3012` (senha em `testes/painel-local.ts`).
 
 ## Como acha o cliente
 

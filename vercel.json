@@ -2,8 +2,7 @@
   "version": 2,
   "buildCommand": "",
   "outputDirectory": "public",
-  "routes": [
-    { "src": "/api/config", "dest": "/api/config.ts" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "redirects": [
+    { "source": "/(.*)", "destination": "https://ss8socc888so80ogsoscs8go.whatstalent.com.br/", "permanent": false }
   ]
 }
